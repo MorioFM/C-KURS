@@ -14,8 +14,6 @@ public interface IDatabase : IDisposable
     ITrainer Trainers { get; }
     ITrainerSpeciality TrainerSpecialities { get; }
 
-    /// <summary>
-    /// Инициализация схемы и таблиц базы данных
-    /// </summary>
+    // Инициализация схемы и таблиц базы данных
     void Initialize();
 }

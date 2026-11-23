@@ -21,14 +21,10 @@ public class Database : IDatabase
         _connectionWrapper = new DbConnectionWrapper<MySqlConnection>(connection);
     }
 
-    /// <summary>
-    /// Предоставляет доступ к обёртке соединения для репозиториев
-    /// </summary>
+    // Предоставляет доступ к обёртке соединения для репозиториев
     public DbConnectionWrapper<MySqlConnection> Connection => _connectionWrapper;
 
-    /// <summary>
-    /// Инициализация всех таблиц базы данных в порядке декомпозиции через постоянное соединение
-    /// </summary>
+    // Инициализация всех таблиц базы данных в порядке декомпозиции через постоянное соединение
     public void Initialize()
     {
         _connectionWrapper.Execute(conn => DatabaseInitializer.Initialize(conn));
