@@ -1,10 +1,23 @@
+using MyAPP.Common.DB.IDBUnits;
+using MyAPP.Drivers.SQLite;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+// Регистрация SqliteDatabase как Singleton (единый Mutex для всех операций SQLite)
+var database = new SqliteDatabase();
+builder.Services.AddSingleton<IDatabase>(database);
+
 var app = builder.Build();
+
+// Явный вызов Release при остановке приложения
+app.Lifetime.ApplicationStopping.Register(() =>
+{
+    database.Release();
+});
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -32,6 +45,9 @@ app.MapGet("/weatherforecast", () =>
     return forecast;
 })
 .WithName("GetWeatherForecast");
+
+// Инициализация структуры базы данных до приёма HTTP-запросов
+database.Initialize();
 
 app.Run();
 

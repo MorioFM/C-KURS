@@ -212,6 +212,20 @@
         "runtime": {
           "bin/placeholder/Common.dll": {}
         }
+      },
+      "SQLite/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v10.0",
+        "dependencies": {
+          "Common": "1.0.0",
+          "Microsoft.Data.Sqlite": "10.0.13"
+        },
+        "compile": {
+          "bin/placeholder/SQLite.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/SQLite.dll": {}
+        }
       }
     }
   },
@@ -374,13 +388,19 @@
       "type": "project",
       "path": "../Common/Common.csproj",
       "msbuildProject": "../Common/Common.csproj"
+    },
+    "SQLite/1.0.0": {
+      "type": "project",
+      "path": "../Drivers/SQLite/SQLite.csproj",
+      "msbuildProject": "../Drivers/SQLite/SQLite.csproj"
     }
   },
   "projectFileDependencyGroups": {
     "net10.0": [
       "Common >= 1.0.0",
       "Microsoft.AspNetCore.OpenApi >= 10.0.12",
-      "Microsoft.Data.Sqlite >= 10.0.13"
+      "Microsoft.Data.Sqlite >= 10.0.13",
+      "SQLite >= 1.0.0"
     ]
   },
   "packageFolders": {
@@ -390,11 +410,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — копия без иниц — копия\\API\\API.csproj",
+      "projectUniqueName": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\API\\API.csproj",
       "projectName": "API",
-      "projectPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — копия без иниц — копия\\API\\API.csproj",
+      "projectPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\API\\API.csproj",
       "packagesPath": "C:\\Users\\Пользователь\\.nuget\\packages\\",
-      "outputPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — копия без иниц — копия\\API\\obj\\",
+      "outputPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\API\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -417,8 +437,11 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — копия без иниц — копия\\Common\\Common.csproj": {
-              "projectPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — копия без иниц — копия\\Common\\Common.csproj"
+            "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\Common\\Common.csproj": {
+              "projectPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\Common\\Common.csproj"
+            },
+            "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\Drivers\\SQLite\\SQLite.csproj": {
+              "projectPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\Drivers\\SQLite\\SQLite.csproj"
             }
           }
         }

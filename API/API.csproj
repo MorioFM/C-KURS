@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Common\Common.csproj" />
+    <ProjectReference Include="..\Drivers\SQLite\SQLite.csproj" />
   </ItemGroup>
 
 </Project>

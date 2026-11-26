@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — копия без иниц — копия\\Drivers\\MariaDB\\MariaDB.csproj": {}
+    "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\Drivers\\MariaDB\\MariaDB.csproj": {}
   },
   "projects": {
-    "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — копия без иниц — копия\\Common\\Common.csproj": {
+    "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\Common\\Common.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — копия без иниц — копия\\Common\\Common.csproj",
+        "projectUniqueName": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\Common\\Common.csproj",
         "projectName": "Common",
-        "projectPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — копия без иниц — копия\\Common\\Common.csproj",
+        "projectPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\Common\\Common.csproj",
         "packagesPath": "C:\\Users\\Пользователь\\.nuget\\packages\\",
-        "outputPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — копия без иниц — копия\\Common\\obj\\",
+        "outputPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\Common\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -346,14 +346,14 @@
         }
       }
     },
-    "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — копия без иниц — копия\\Drivers\\MariaDB\\MariaDB.csproj": {
+    "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\Drivers\\MariaDB\\MariaDB.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — копия без иниц — копия\\Drivers\\MariaDB\\MariaDB.csproj",
+        "projectUniqueName": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\Drivers\\MariaDB\\MariaDB.csproj",
         "projectName": "MariaDB",
-        "projectPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — копия без иниц — копия\\Drivers\\MariaDB\\MariaDB.csproj",
+        "projectPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\Drivers\\MariaDB\\MariaDB.csproj",
         "packagesPath": "C:\\Users\\Пользователь\\.nuget\\packages\\",
-        "outputPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — копия без иниц — копия\\Drivers\\MariaDB\\obj\\",
+        "outputPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\Drivers\\MariaDB\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -376,8 +376,8 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — копия без иниц — копия\\Common\\Common.csproj": {
-                "projectPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — копия без иниц — копия\\Common\\Common.csproj"
+              "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\Common\\Common.csproj": {
+                "projectPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\Common\\Common.csproj"
               }
             }
           }

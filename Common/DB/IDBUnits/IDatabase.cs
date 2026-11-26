@@ -1,6 +1,4 @@
-using MyAPP.Common.DB.IDBUnits;
-
-namespace MyAPP.Common;
+namespace MyAPP.Common.DB.IDBUnits;
 
 public interface IDatabase : IDisposable
 {
@@ -14,6 +12,12 @@ public interface IDatabase : IDisposable
     ITrainer Trainers { get; }
     ITrainerSpeciality TrainerSpecialities { get; }
 
+    // Проверка доступности подключения к базе данных
+    bool TestConnection();
+
     // Инициализация схемы и таблиц базы данных
     void Initialize();
+
+    // Остановка активных операций и освобождение ресурсов
+    void Release();
 }
