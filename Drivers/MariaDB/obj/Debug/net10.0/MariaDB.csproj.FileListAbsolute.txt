@@ -76,3 +76,23 @@ C:\Users\Пользователь\Desktop\C-KURS-main — пробую Mutex\Dri
 C:\Users\Пользователь\Desktop\C-KURS-main — пробую Mutex\Drivers\MariaDB\obj\Debug\net10.0\refint\MariaDB.dll
 C:\Users\Пользователь\Desktop\C-KURS-main — пробую Mutex\Drivers\MariaDB\obj\Debug\net10.0\MariaDB.pdb
 C:\Users\Пользователь\Desktop\C-KURS-main — пробую Mutex\Drivers\MariaDB\obj\Debug\net10.0\ref\MariaDB.dll
+c:\Users\zsa-6\Desktop\C-KURS-main\Drivers\MariaDB\bin\Debug\net10.0\MariaDB.deps.json
+c:\Users\zsa-6\Desktop\C-KURS-main\Drivers\MariaDB\bin\Debug\net10.0\MariaDB.dll
+c:\Users\zsa-6\Desktop\C-KURS-main\Drivers\MariaDB\bin\Debug\net10.0\MariaDB.pdb
+c:\Users\zsa-6\Desktop\C-KURS-main\Drivers\MariaDB\bin\Debug\net10.0\Common.dll
+c:\Users\zsa-6\Desktop\C-KURS-main\Drivers\MariaDB\bin\Debug\net10.0\Common.pdb
+c:\Users\zsa-6\Desktop\C-KURS-main\Drivers\MariaDB\obj\Debug\net10.0\MariaDB.csproj.AssemblyReference.cache
+c:\Users\zsa-6\Desktop\C-KURS-main\Drivers\MariaDB\obj\Debug\net10.0\MariaDB.GeneratedMSBuildEditorConfig.editorconfig
+c:\Users\zsa-6\Desktop\C-KURS-main\Drivers\MariaDB\obj\Debug\net10.0\MariaDB.AssemblyInfoInputs.cache
+c:\Users\zsa-6\Desktop\C-KURS-main\Drivers\MariaDB\obj\Debug\net10.0\MariaDB.AssemblyInfo.cs
+c:\Users\zsa-6\Desktop\C-KURS-main\Drivers\MariaDB\obj\Debug\net10.0\MariaDB.csproj.CoreCompileInputs.cache
+c:\Users\zsa-6\Desktop\C-KURS-main\Drivers\MariaDB\obj\Debug\net10.0\MariaDB.csproj.Up2Date
+c:\Users\zsa-6\Desktop\C-KURS-main\Drivers\MariaDB\obj\Debug\net10.0\MariaDB.dll
+c:\Users\zsa-6\Desktop\C-KURS-main\Drivers\MariaDB\obj\Debug\net10.0\refint\MariaDB.dll
+c:\Users\zsa-6\Desktop\C-KURS-main\Drivers\MariaDB\obj\Debug\net10.0\MariaDB.pdb
+c:\Users\zsa-6\Desktop\C-KURS-main\Drivers\MariaDB\obj\Debug\net10.0\ref\MariaDB.dll
+c:\Users\zsa-6\Desktop\C-KURS-main\Drivers\MariaDB\bin\Debug\net10.0\MariaDB.runtimeconfig.json
+c:\Users\zsa-6\Desktop\C-KURS-main\Drivers\MariaDB\bin\Debug\net10.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+c:\Users\zsa-6\Desktop\C-KURS-main\Drivers\MariaDB\bin\Debug\net10.0\Microsoft.Extensions.Logging.Abstractions.dll
+c:\Users\zsa-6\Desktop\C-KURS-main\Drivers\MariaDB\bin\Debug\net10.0\MySqlConnector.dll
+c:\Users\zsa-6\Desktop\C-KURS-main\Drivers\MariaDB\obj\Debug\net10.0\MariaDB.genruntimeconfig.cache

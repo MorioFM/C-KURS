@@ -8,7 +8,7 @@ using MyAPP.Drivers.SQLite;
 
 namespace MyAPP.Drivers.SQLite.Tables;
 
-// Таблица Trainers в SQLite: описывает SQL-операции и передаёт их в SqliteExecutor
+// Таблица Trainers в SQLite: описывает SQL-операции и передаёт их в DAO
 public class SqliteTrainers : ITrainer
 {
     internal const string CreateSql = """
@@ -24,19 +24,11 @@ public class SqliteTrainers : ITrainer
         CREATE INDEX IF NOT EXISTS idx_trainers_fullname ON Trainers (FullName);
         """;
 
-    private readonly SqliteExecutor<Trainer> _executor;
-
     public int TrainerID { get; set; }
     public string FullName { get; set; } = string.Empty;
     public string PhoneNumber { get; set; } = string.Empty;
     public string PassportData { get; set; } = string.Empty;
     public DateTime DateBirth { get; set; }
-
-    // Создаёт обработчик таблицы Trainers с исполнителем SqliteExecutor<Trainer>
-    public SqliteTrainers(SqliteExecutor<Trainer> executor)
-    {
-        _executor = executor ?? throw new ArgumentNullException(nameof(executor));
-    }
 
     // Преобразует текущую строку SqliteDataReader в объект Trainer
     private static Trainer Map(SqliteDataReader reader)
@@ -55,7 +47,7 @@ public class SqliteTrainers : ITrainer
     public List<Trainer> Get()
     {
         const string sql = "SELECT TrainerID, FullName, PhoneNumber, PassportData, DateBirth FROM Trainers;";
-        return _executor.ExecuteReader(sql, Map);
+        return DAO.Instance.ExecuteReader(sql, Map);
     }
 
     // Возвращает тренера по идентификатору или null
@@ -66,7 +58,7 @@ public class SqliteTrainers : ITrainer
             FROM Trainers
             WHERE TrainerID = @Id;
             """;
-        return _executor.ReadSingle(sql, Map, ("@Id", id));
+        return DAO.Instance.ReadSingle(sql, Map, ("@Id", id));
     }
 
     // Добавляет нового тренера
@@ -77,7 +69,7 @@ public class SqliteTrainers : ITrainer
             INSERT INTO Trainers (FullName, PhoneNumber, PassportData, DateBirth)
             VALUES (@FullName, @PhoneNumber, @PassportData, @DateBirth);
             """;
-        _executor.ExecuteNonQuery(
+        DAO.Instance.ExecuteNonQuery(
             sql,
             ("@FullName", item.FullName),
             ("@PhoneNumber", item.PhoneNumber),
@@ -97,7 +89,7 @@ public class SqliteTrainers : ITrainer
                 DateBirth = @DateBirth
             WHERE TrainerID = @Id;
             """;
-        _executor.ExecuteNonQuery(
+        DAO.Instance.ExecuteNonQuery(
             sql,
             ("@Id", id),
             ("@FullName", item.FullName),
@@ -110,7 +102,7 @@ public class SqliteTrainers : ITrainer
     public void Delete(int id)
     {
         const string sql = "DELETE FROM Trainers WHERE TrainerID = @Id;";
-        _executor.ExecuteNonQuery(sql, ("@Id", id));
+        DAO.Instance.ExecuteNonQuery(sql, ("@Id", id));
     }
 
     // Ищет тренера по точному номеру телефона
@@ -121,7 +113,7 @@ public class SqliteTrainers : ITrainer
             FROM Trainers
             WHERE PhoneNumber = @PhoneNumber;
             """;
-        return _executor.ReadSingle(sql, Map, ("@PhoneNumber", phoneNumber));
+        return DAO.Instance.ReadSingle(sql, Map, ("@PhoneNumber", phoneNumber));
     }
 
     // Ищет тренера по паспортным данным
@@ -132,7 +124,7 @@ public class SqliteTrainers : ITrainer
             FROM Trainers
             WHERE PassportData = @PassportData;
             """;
-        return _executor.ReadSingle(sql, Map, ("@PassportData", passportData));
+        return DAO.Instance.ReadSingle(sql, Map, ("@PassportData", passportData));
     }
 
     // Ищет тренеров по частичному совпадению ФИО
@@ -143,7 +135,7 @@ public class SqliteTrainers : ITrainer
             FROM Trainers
             WHERE FullName LIKE @Pattern;
             """;
-        return _executor.ExecuteReader(sql, Map, ("@Pattern", $"%{fullName}%"));
+        return DAO.Instance.ExecuteReader(sql, Map, ("@Pattern", $"%{fullName}%"));
     }
 
     // Возвращает тренеров, имеющих квалификацию по указанному типу занятия
@@ -155,7 +147,7 @@ public class SqliteTrainers : ITrainer
             INNER JOIN TrainerSpecialities ts ON t.TrainerID = ts.TrainerID
             WHERE ts.ClassTypesID = @ClassTypesID;
             """;
-        return _executor.ExecuteReader(sql, Map, ("@ClassTypesID", classTypesId));
+        return DAO.Instance.ExecuteReader(sql, Map, ("@ClassTypesID", classTypesId));
     }
 
     // Возвращает тренеров, которые ведут занятия у указанной группы
@@ -167,7 +159,7 @@ public class SqliteTrainers : ITrainer
             INNER JOIN Schedule s ON t.TrainerID = s.TrainerID
             WHERE s.GroupID = @GroupID;
             """;
-        return _executor.ExecuteReader(sql, Map, ("@GroupID", groupId));
+        return DAO.Instance.ExecuteReader(sql, Map, ("@GroupID", groupId));
     }
 
     // Проверяет, свободен ли тренер в указанную дату и временной слот
@@ -178,7 +170,7 @@ public class SqliteTrainers : ITrainer
             FROM Schedule
             WHERE TrainerID = @TrainerID AND Day = @Day AND TimeSlot = @TimeSlot;
             """;
-        return !_executor.Exists(
+        return !DAO.Instance.Exists(
             sql,
             ("@TrainerID", trainerId),
             ("@Day", day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
@@ -197,7 +189,7 @@ public class SqliteTrainers : ITrainer
                 WHERE s.TrainerID = t.TrainerID AND s.Day = @Day AND s.TimeSlot = @TimeSlot
             );
             """;
-        return _executor.ExecuteReader(
+        return DAO.Instance.ExecuteReader(
             sql,
             Map,
             ("@Day", day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),

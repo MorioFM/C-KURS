@@ -56,3 +56,14 @@ C:\Users\Пользователь\Desktop\C-KURS-main — пробую Mutex\Com
 C:\Users\Пользователь\Desktop\C-KURS-main — пробую Mutex\Common\obj\Debug\net10.0\refint\Common.dll
 C:\Users\Пользователь\Desktop\C-KURS-main — пробую Mutex\Common\obj\Debug\net10.0\Common.pdb
 C:\Users\Пользователь\Desktop\C-KURS-main — пробую Mutex\Common\obj\Debug\net10.0\ref\Common.dll
+c:\Users\zsa-6\Desktop\C-KURS-main\Common\bin\Debug\net10.0\Common.deps.json
+c:\Users\zsa-6\Desktop\C-KURS-main\Common\bin\Debug\net10.0\Common.dll
+c:\Users\zsa-6\Desktop\C-KURS-main\Common\bin\Debug\net10.0\Common.pdb
+c:\Users\zsa-6\Desktop\C-KURS-main\Common\obj\Debug\net10.0\Common.GeneratedMSBuildEditorConfig.editorconfig
+c:\Users\zsa-6\Desktop\C-KURS-main\Common\obj\Debug\net10.0\Common.AssemblyInfoInputs.cache
+c:\Users\zsa-6\Desktop\C-KURS-main\Common\obj\Debug\net10.0\Common.AssemblyInfo.cs
+c:\Users\zsa-6\Desktop\C-KURS-main\Common\obj\Debug\net10.0\Common.csproj.CoreCompileInputs.cache
+c:\Users\zsa-6\Desktop\C-KURS-main\Common\obj\Debug\net10.0\Common.dll
+c:\Users\zsa-6\Desktop\C-KURS-main\Common\obj\Debug\net10.0\refint\Common.dll
+c:\Users\zsa-6\Desktop\C-KURS-main\Common\obj\Debug\net10.0\Common.pdb
+c:\Users\zsa-6\Desktop\C-KURS-main\Common\obj\Debug\net10.0\ref\Common.dll

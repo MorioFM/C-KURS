@@ -8,7 +8,7 @@ using MyAPP.Drivers.SQLite;
 
 namespace MyAPP.Drivers.SQLite.Tables;
 
-// Таблица Schedule в SQLite: описывает SQL-операции и передаёт их в SqliteExecutor
+// Таблица Schedule в SQLite: описывает SQL-операции и передаёт их в DAO
 public class SqliteSchedule : ISсhedule
 {
     internal const string CreateSql = """
@@ -33,8 +33,6 @@ public class SqliteSchedule : ISсhedule
         CREATE INDEX IF NOT EXISTS idx_schedule_classtypes ON Schedule (ClassTypesID);
         """;
 
-    private readonly SqliteExecutor<Sсhedule> _executor;
-
     public int ScheduleID { get; set; }
     public DateOnly Day { get; set; }
     public TimeOnly TimeSlot { get; set; }
@@ -42,12 +40,6 @@ public class SqliteSchedule : ISсhedule
     public int GroupID { get; set; }
     public int TrainerID { get; set; }
     public int ClassTypesID { get; set; }
-
-    // Создаёт обработчик таблицы Schedule с исполнителем SqliteExecutor<Sсhedule>
-    public SqliteSchedule(SqliteExecutor<Sсhedule> executor)
-    {
-        _executor = executor ?? throw new ArgumentNullException(nameof(executor));
-    }
 
     // Форматирует дату в строковый формат SQLite (yyyy-MM-dd)
     private static string FormatDay(DateOnly day)
@@ -83,7 +75,7 @@ public class SqliteSchedule : ISсhedule
             SELECT ScheduleID, Day, TimeSlot, RoomID, GroupID, TrainerID, ClassTypesID
             FROM Schedule;
             """;
-        return _executor.ExecuteReader(sql, Map);
+        return DAO.Instance.ExecuteReader(sql, Map);
     }
 
     // Возвращает запись расписания по идентификатору или null
@@ -94,7 +86,7 @@ public class SqliteSchedule : ISсhedule
             FROM Schedule
             WHERE ScheduleID = @Id;
             """;
-        return _executor.ReadSingle(sql, Map, ("@Id", id));
+        return DAO.Instance.ReadSingle(sql, Map, ("@Id", id));
     }
 
     // Добавляет новую запись в расписание
@@ -105,7 +97,7 @@ public class SqliteSchedule : ISсhedule
             INSERT INTO Schedule (Day, TimeSlot, RoomID, GroupID, TrainerID, ClassTypesID)
             VALUES (@Day, @TimeSlot, @RoomID, @GroupID, @TrainerID, @ClassTypesID);
             """;
-        _executor.ExecuteNonQuery(
+        DAO.Instance.ExecuteNonQuery(
             sql,
             ("@Day", FormatDay(item.Day)),
             ("@TimeSlot", FormatTime(item.TimeSlot)),
@@ -129,7 +121,7 @@ public class SqliteSchedule : ISсhedule
                 ClassTypesID = @ClassTypesID
             WHERE ScheduleID = @Id;
             """;
-        _executor.ExecuteNonQuery(
+        DAO.Instance.ExecuteNonQuery(
             sql,
             ("@Id", id),
             ("@Day", FormatDay(item.Day)),
@@ -144,7 +136,7 @@ public class SqliteSchedule : ISсhedule
     public void Delete(int id)
     {
         const string sql = "DELETE FROM Schedule WHERE ScheduleID = @Id;";
-        _executor.ExecuteNonQuery(sql, ("@Id", id));
+        DAO.Instance.ExecuteNonQuery(sql, ("@Id", id));
     }
 
     // Ищет занятие тренера в указанную дату и временной слот
@@ -155,7 +147,7 @@ public class SqliteSchedule : ISсhedule
             FROM Schedule
             WHERE Day = @Day AND TimeSlot = @TimeSlot AND TrainerID = @TrainerID;
             """;
-        return _executor.ReadSingle(
+        return DAO.Instance.ReadSingle(
             sql,
             Map,
             ("@Day", FormatDay(day)),
@@ -171,7 +163,7 @@ public class SqliteSchedule : ISсhedule
             FROM Schedule
             WHERE Day = @Day AND TimeSlot = @TimeSlot AND TrainerID = @TrainerID;
             """;
-        return _executor.Exists(
+        return DAO.Instance.Exists(
             sql,
             ("@Day", FormatDay(day)),
             ("@TimeSlot", FormatTime(timeSlot)),
@@ -186,7 +178,7 @@ public class SqliteSchedule : ISсhedule
             FROM Schedule
             WHERE Day = @Day AND TimeSlot = @TimeSlot AND GroupID = @GroupID;
             """;
-        return _executor.ReadSingle(
+        return DAO.Instance.ReadSingle(
             sql,
             Map,
             ("@Day", FormatDay(day)),
@@ -202,7 +194,7 @@ public class SqliteSchedule : ISсhedule
             FROM Schedule
             WHERE Day = @Day AND TimeSlot = @TimeSlot AND GroupID = @GroupID;
             """;
-        return _executor.Exists(
+        return DAO.Instance.Exists(
             sql,
             ("@Day", FormatDay(day)),
             ("@TimeSlot", FormatTime(timeSlot)),
@@ -217,7 +209,7 @@ public class SqliteSchedule : ISсhedule
             FROM Schedule
             WHERE Day = @Day AND TimeSlot = @TimeSlot AND RoomID = @RoomID;
             """;
-        return _executor.Exists(
+        return DAO.Instance.Exists(
             sql,
             ("@Day", FormatDay(day)),
             ("@TimeSlot", FormatTime(timeSlot)),
@@ -233,7 +225,7 @@ public class SqliteSchedule : ISсhedule
             WHERE Day = @Day
             ORDER BY TimeSlot;
             """;
-        return _executor.ExecuteReader(sql, Map, ("@Day", FormatDay(day)));
+        return DAO.Instance.ExecuteReader(sql, Map, ("@Day", FormatDay(day)));
     }
 
     // Возвращает расписание за указанный диапазон дат включительно
@@ -245,7 +237,7 @@ public class SqliteSchedule : ISсhedule
             WHERE Day >= @StartDate AND Day <= @EndDate
             ORDER BY Day, TimeSlot;
             """;
-        return _executor.ExecuteReader(
+        return DAO.Instance.ExecuteReader(
             sql,
             Map,
             ("@StartDate", FormatDay(startDate)),
@@ -261,7 +253,7 @@ public class SqliteSchedule : ISсhedule
             WHERE TrainerID = @TrainerID
             ORDER BY Day, TimeSlot;
             """;
-        return _executor.ExecuteReader(sql, Map, ("@TrainerID", trainerId));
+        return DAO.Instance.ExecuteReader(sql, Map, ("@TrainerID", trainerId));
     }
 
     // Возвращает занятия тренера на конкретную дату
@@ -273,7 +265,7 @@ public class SqliteSchedule : ISсhedule
             WHERE TrainerID = @TrainerID AND Day = @Day
             ORDER BY TimeSlot;
             """;
-        return _executor.ExecuteReader(
+        return DAO.Instance.ExecuteReader(
             sql,
             Map,
             ("@TrainerID", trainerId),
@@ -289,7 +281,7 @@ public class SqliteSchedule : ISсhedule
             WHERE GroupID = @GroupID
             ORDER BY Day, TimeSlot;
             """;
-        return _executor.ExecuteReader(sql, Map, ("@GroupID", groupId));
+        return DAO.Instance.ExecuteReader(sql, Map, ("@GroupID", groupId));
     }
 
     // Возвращает занятия группы на конкретную дату
@@ -301,7 +293,7 @@ public class SqliteSchedule : ISсhedule
             WHERE GroupID = @GroupID AND Day = @Day
             ORDER BY TimeSlot;
             """;
-        return _executor.ExecuteReader(
+        return DAO.Instance.ExecuteReader(
             sql,
             Map,
             ("@GroupID", groupId),
@@ -317,7 +309,7 @@ public class SqliteSchedule : ISсhedule
             WHERE RoomID = @RoomID
             ORDER BY Day, TimeSlot;
             """;
-        return _executor.ExecuteReader(sql, Map, ("@RoomID", roomId));
+        return DAO.Instance.ExecuteReader(sql, Map, ("@RoomID", roomId));
     }
 
     // Возвращает занятия в указанном зале на конкретную дату
@@ -329,7 +321,7 @@ public class SqliteSchedule : ISсhedule
             WHERE RoomID = @RoomID AND Day = @Day
             ORDER BY TimeSlot;
             """;
-        return _executor.ExecuteReader(
+        return DAO.Instance.ExecuteReader(
             sql,
             Map,
             ("@RoomID", roomId),
@@ -345,7 +337,7 @@ public class SqliteSchedule : ISсhedule
             WHERE ClassTypesID = @ClassTypesID
             ORDER BY Day, TimeSlot;
             """;
-        return _executor.ExecuteReader(sql, Map, ("@ClassTypesID", classTypesId));
+        return DAO.Instance.ExecuteReader(sql, Map, ("@ClassTypesID", classTypesId));
     }
 }
 

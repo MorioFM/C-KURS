@@ -7,7 +7,7 @@ using MyAPP.Drivers.MariaDB;
 
 namespace MyAPP.Drivers.MariaDB.Tables;
 
-// Таблица ClassTypes в MariaDB: описывает SQL-операции и передаёт их в MariaDbExecutor
+// Таблица ClassTypes в MariaDB: описывает SQL-операции и передаёт их в DAO
 public class MariaDbClassTypes : IClassType
 {
     internal const string CreateSql = """
@@ -20,16 +20,8 @@ public class MariaDbClassTypes : IClassType
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Типы занятий / программы фитнес-центра';
         """;
 
-    private readonly MariaDbExecutor<ClassType> _executor;
-
     public int ClassTypesID { get; set; }
     public string ClassName { get; set; } = string.Empty;
-
-    // Создаёт обработчик таблицы ClassTypes с исполнителем MariaDbExecutor<ClassType>
-    public MariaDbClassTypes(MariaDbExecutor<ClassType> executor)
-    {
-        _executor = executor ?? throw new ArgumentNullException(nameof(executor));
-    }
 
     // Преобразует текущую строку MySqlDataReader в объект ClassType
     private static ClassType Map(MySqlDataReader reader)
@@ -45,14 +37,14 @@ public class MariaDbClassTypes : IClassType
     public List<ClassType> Get()
     {
         const string sql = "SELECT ClassTypesID, ClassName FROM ClassTypes;";
-        return _executor.ExecuteReader(sql, Map);
+        return DAO.Instance.ExecuteReader(sql, Map);
     }
 
     // Возвращает тип занятия по идентификатору или null
     public ClassType? Get(int id)
     {
         const string sql = "SELECT ClassTypesID, ClassName FROM ClassTypes WHERE ClassTypesID = @Id;";
-        return _executor.ReadSingle(sql, Map, ("@Id", id));
+        return DAO.Instance.ReadSingle(sql, Map, ("@Id", id));
     }
 
     // Добавляет новый тип занятия
@@ -60,7 +52,7 @@ public class MariaDbClassTypes : IClassType
     {
         ArgumentNullException.ThrowIfNull(item);
         const string sql = "INSERT INTO ClassTypes (ClassName) VALUES (@ClassName);";
-        _executor.ExecuteNonQuery(sql, ("@ClassName", item.ClassName));
+        DAO.Instance.ExecuteNonQuery(sql, ("@ClassName", item.ClassName));
     }
 
     // Обновляет название типа занятия по идентификатору
@@ -68,35 +60,35 @@ public class MariaDbClassTypes : IClassType
     {
         ArgumentNullException.ThrowIfNull(item);
         const string sql = "UPDATE ClassTypes SET ClassName = @ClassName WHERE ClassTypesID = @Id;";
-        _executor.ExecuteNonQuery(sql, ("@Id", id), ("@ClassName", item.ClassName));
+        DAO.Instance.ExecuteNonQuery(sql, ("@Id", id), ("@ClassName", item.ClassName));
     }
 
     // Удаляет тип занятия по идентификатору
     public void Delete(int id)
     {
         const string sql = "DELETE FROM ClassTypes WHERE ClassTypesID = @Id;";
-        _executor.ExecuteNonQuery(sql, ("@Id", id));
+        DAO.Instance.ExecuteNonQuery(sql, ("@Id", id));
     }
 
     // Ищет тип занятия по точному названию
     public ClassType? GetByName(string className)
     {
         const string sql = "SELECT ClassTypesID, ClassName FROM ClassTypes WHERE ClassName = @ClassName;";
-        return _executor.ReadSingle(sql, Map, ("@ClassName", className));
+        return DAO.Instance.ReadSingle(sql, Map, ("@ClassName", className));
     }
 
     // Ищет типы занятий по частичному совпадению названия
     public List<ClassType> SearchByName(string searchPattern)
     {
         const string sql = "SELECT ClassTypesID, ClassName FROM ClassTypes WHERE ClassName LIKE @Pattern;";
-        return _executor.ExecuteReader(sql, Map, ("@Pattern", $"%{searchPattern}%"));
+        return DAO.Instance.ExecuteReader(sql, Map, ("@Pattern", $"%{searchPattern}%"));
     }
 
     // Проверяет существование типа занятия с указанным названием
     public bool ExistsByName(string className)
     {
         const string sql = "SELECT COUNT(1) FROM ClassTypes WHERE ClassName = @ClassName;";
-        return _executor.Exists(sql, ("@ClassName", className));
+        return DAO.Instance.Exists(sql, ("@ClassName", className));
     }
 
     // Возвращает типы занятий, закреплённые за указанным тренером
@@ -108,7 +100,7 @@ public class MariaDbClassTypes : IClassType
             INNER JOIN TrainerSpecialities ts ON ct.ClassTypesID = ts.ClassTypesID
             WHERE ts.TrainerID = @TrainerID;
             """;
-        return _executor.ExecuteReader(sql, Map, ("@TrainerID", trainerId));
+        return DAO.Instance.ExecuteReader(sql, Map, ("@TrainerID", trainerId));
     }
 
     // Возвращает типы занятий, совместимые с указанным залом
@@ -120,7 +112,7 @@ public class MariaDbClassTypes : IClassType
             INNER JOIN RoomClassCompatibility rcc ON ct.ClassTypesID = rcc.ClassTypesID
             WHERE rcc.RoomID = @RoomID;
             """;
-        return _executor.ExecuteReader(sql, Map, ("@RoomID", roomId));
+        return DAO.Instance.ExecuteReader(sql, Map, ("@RoomID", roomId));
     }
 }
 

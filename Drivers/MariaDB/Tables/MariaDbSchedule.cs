@@ -7,7 +7,7 @@ using MyAPP.Drivers.MariaDB;
 
 namespace MyAPP.Drivers.MariaDB.Tables;
 
-// Таблица Schedule в MariaDB: описывает SQL-операции и передаёт их в MariaDbExecutor
+// Таблица Schedule в MariaDB: описывает SQL-операции и передаёт их в DAO
 public class MariaDbSchedule : ISсhedule
 {
     internal const string CreateSql = """
@@ -32,8 +32,6 @@ public class MariaDbSchedule : ISсhedule
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Расписание занятий';
         """;
 
-    private readonly MariaDbExecutor<Sсhedule> _executor;
-
     public int ScheduleID { get; set; }
     public DateOnly Day { get; set; }
     public TimeOnly TimeSlot { get; set; }
@@ -41,12 +39,6 @@ public class MariaDbSchedule : ISсhedule
     public int GroupID { get; set; }
     public int TrainerID { get; set; }
     public int ClassTypesID { get; set; }
-
-    // Создаёт обработчик таблицы Schedule с исполнителем MariaDbExecutor<Sсhedule>
-    public MariaDbSchedule(MariaDbExecutor<Sсhedule> executor)
-    {
-        _executor = executor ?? throw new ArgumentNullException(nameof(executor));
-    }
 
     // Преобразует DateOnly в DateTime для передачи параметра DATE в MariaDB
     private static DateTime ToDbDate(DateOnly day)
@@ -82,7 +74,7 @@ public class MariaDbSchedule : ISсhedule
             SELECT ScheduleID, Day, TimeSlot, RoomID, GroupID, TrainerID, ClassTypesID
             FROM Schedule;
             """;
-        return _executor.ExecuteReader(sql, Map);
+        return DAO.Instance.ExecuteReader(sql, Map);
     }
 
     // Возвращает запись расписания по идентификатору или null
@@ -93,7 +85,7 @@ public class MariaDbSchedule : ISсhedule
             FROM Schedule
             WHERE ScheduleID = @Id;
             """;
-        return _executor.ReadSingle(sql, Map, ("@Id", id));
+        return DAO.Instance.ReadSingle(sql, Map, ("@Id", id));
     }
 
     // Добавляет новую запись в расписание
@@ -104,7 +96,7 @@ public class MariaDbSchedule : ISсhedule
             INSERT INTO Schedule (Day, TimeSlot, RoomID, GroupID, TrainerID, ClassTypesID)
             VALUES (@Day, @TimeSlot, @RoomID, @GroupID, @TrainerID, @ClassTypesID);
             """;
-        _executor.ExecuteNonQuery(
+        DAO.Instance.ExecuteNonQuery(
             sql,
             ("@Day", ToDbDate(item.Day)),
             ("@TimeSlot", ToDbTime(item.TimeSlot)),
@@ -128,7 +120,7 @@ public class MariaDbSchedule : ISсhedule
                 ClassTypesID = @ClassTypesID
             WHERE ScheduleID = @Id;
             """;
-        _executor.ExecuteNonQuery(
+        DAO.Instance.ExecuteNonQuery(
             sql,
             ("@Id", id),
             ("@Day", ToDbDate(item.Day)),
@@ -143,7 +135,7 @@ public class MariaDbSchedule : ISсhedule
     public void Delete(int id)
     {
         const string sql = "DELETE FROM Schedule WHERE ScheduleID = @Id;";
-        _executor.ExecuteNonQuery(sql, ("@Id", id));
+        DAO.Instance.ExecuteNonQuery(sql, ("@Id", id));
     }
 
     // Ищет занятие тренера в указанную дату и временной слот
@@ -154,7 +146,7 @@ public class MariaDbSchedule : ISсhedule
             FROM Schedule
             WHERE Day = @Day AND TimeSlot = @TimeSlot AND TrainerID = @TrainerID;
             """;
-        return _executor.ReadSingle(
+        return DAO.Instance.ReadSingle(
             sql,
             Map,
             ("@Day", ToDbDate(day)),
@@ -170,7 +162,7 @@ public class MariaDbSchedule : ISсhedule
             FROM Schedule
             WHERE Day = @Day AND TimeSlot = @TimeSlot AND TrainerID = @TrainerID;
             """;
-        return _executor.Exists(
+        return DAO.Instance.Exists(
             sql,
             ("@Day", ToDbDate(day)),
             ("@TimeSlot", ToDbTime(timeSlot)),
@@ -185,7 +177,7 @@ public class MariaDbSchedule : ISсhedule
             FROM Schedule
             WHERE Day = @Day AND TimeSlot = @TimeSlot AND GroupID = @GroupID;
             """;
-        return _executor.ReadSingle(
+        return DAO.Instance.ReadSingle(
             sql,
             Map,
             ("@Day", ToDbDate(day)),
@@ -201,7 +193,7 @@ public class MariaDbSchedule : ISсhedule
             FROM Schedule
             WHERE Day = @Day AND TimeSlot = @TimeSlot AND GroupID = @GroupID;
             """;
-        return _executor.Exists(
+        return DAO.Instance.Exists(
             sql,
             ("@Day", ToDbDate(day)),
             ("@TimeSlot", ToDbTime(timeSlot)),
@@ -216,7 +208,7 @@ public class MariaDbSchedule : ISсhedule
             FROM Schedule
             WHERE Day = @Day AND TimeSlot = @TimeSlot AND RoomID = @RoomID;
             """;
-        return _executor.Exists(
+        return DAO.Instance.Exists(
             sql,
             ("@Day", ToDbDate(day)),
             ("@TimeSlot", ToDbTime(timeSlot)),
@@ -232,7 +224,7 @@ public class MariaDbSchedule : ISсhedule
             WHERE Day = @Day
             ORDER BY TimeSlot;
             """;
-        return _executor.ExecuteReader(sql, Map, ("@Day", ToDbDate(day)));
+        return DAO.Instance.ExecuteReader(sql, Map, ("@Day", ToDbDate(day)));
     }
 
     // Возвращает расписание за указанный диапазон дат включительно
@@ -244,7 +236,7 @@ public class MariaDbSchedule : ISсhedule
             WHERE Day >= @StartDate AND Day <= @EndDate
             ORDER BY Day, TimeSlot;
             """;
-        return _executor.ExecuteReader(
+        return DAO.Instance.ExecuteReader(
             sql,
             Map,
             ("@StartDate", ToDbDate(startDate)),
@@ -260,7 +252,7 @@ public class MariaDbSchedule : ISсhedule
             WHERE TrainerID = @TrainerID
             ORDER BY Day, TimeSlot;
             """;
-        return _executor.ExecuteReader(sql, Map, ("@TrainerID", trainerId));
+        return DAO.Instance.ExecuteReader(sql, Map, ("@TrainerID", trainerId));
     }
 
     // Возвращает занятия тренера на конкретную дату
@@ -272,7 +264,7 @@ public class MariaDbSchedule : ISсhedule
             WHERE TrainerID = @TrainerID AND Day = @Day
             ORDER BY TimeSlot;
             """;
-        return _executor.ExecuteReader(
+        return DAO.Instance.ExecuteReader(
             sql,
             Map,
             ("@TrainerID", trainerId),
@@ -288,7 +280,7 @@ public class MariaDbSchedule : ISсhedule
             WHERE GroupID = @GroupID
             ORDER BY Day, TimeSlot;
             """;
-        return _executor.ExecuteReader(sql, Map, ("@GroupID", groupId));
+        return DAO.Instance.ExecuteReader(sql, Map, ("@GroupID", groupId));
     }
 
     // Возвращает занятия группы на конкретную дату
@@ -300,7 +292,7 @@ public class MariaDbSchedule : ISсhedule
             WHERE GroupID = @GroupID AND Day = @Day
             ORDER BY TimeSlot;
             """;
-        return _executor.ExecuteReader(
+        return DAO.Instance.ExecuteReader(
             sql,
             Map,
             ("@GroupID", groupId),
@@ -316,7 +308,7 @@ public class MariaDbSchedule : ISсhedule
             WHERE RoomID = @RoomID
             ORDER BY Day, TimeSlot;
             """;
-        return _executor.ExecuteReader(sql, Map, ("@RoomID", roomId));
+        return DAO.Instance.ExecuteReader(sql, Map, ("@RoomID", roomId));
     }
 
     // Возвращает занятия в указанном зале на конкретную дату
@@ -328,7 +320,7 @@ public class MariaDbSchedule : ISсhedule
             WHERE RoomID = @RoomID AND Day = @Day
             ORDER BY TimeSlot;
             """;
-        return _executor.ExecuteReader(
+        return DAO.Instance.ExecuteReader(
             sql,
             Map,
             ("@RoomID", roomId),
@@ -344,7 +336,7 @@ public class MariaDbSchedule : ISсhedule
             WHERE ClassTypesID = @ClassTypesID
             ORDER BY Day, TimeSlot;
             """;
-        return _executor.ExecuteReader(sql, Map, ("@ClassTypesID", classTypesId));
+        return DAO.Instance.ExecuteReader(sql, Map, ("@ClassTypesID", classTypesId));
     }
 }
 

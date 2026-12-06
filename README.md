@@ -8,115 +8,139 @@
 
 | Технология | Что это | Почему выбрана |
 | :--- | :--- | :--- |
-| **C# / .NET 10** | Язык и платформа выполнения | Единый язык на всех слоях — от моделей сущностей до веб-эндпоинтов. Строгая типизация + валидация данных прямо в моделях (регулярные выражения в сеттерах свойств) отсекают некорректные данные до попадания в БД |
-| **ASP.NET Core Web API** | Веб-фреймворк | Готовая инфраструктура REST-эндпоинтов, встроенный DI-контейнер, OpenAPI/Swagger для документации и интерактивной проверки API без сторонних инструментов |
-| **ADO.NET (без ORM)** | Доступ к данным через `MySqlConnector` / `Microsoft.Data.Sqlite` | Прямой контроль над SQL-запросами и схемой БД. ORM (EF Core/Dapper) сознательно не используется: проект учебный, цель — работа с SQL напрямую, а запросы проекта (проверки занятости тренера/зала, выборки по FK) просты и прозрачно выражаются на чистом SQL |
-| **MariaDB + драйвер MySqlConnector** | Основная СУБД | Полноценный сервер БД для эксплуатации: транзакции (InnoDB), внешние ключи, индексы, многопользовательский доступ. `MySqlConnector` — современный асинхронный ADO.NET-драйвер для MySQL/MariaDB |
-| **SQLite + Microsoft.Data.Sqlite** | Резервная СУБД | Встраиваемая БД в одном файле (`MyDataBase.db`) — без установки сервера. Используется для локальной разработки, отладки и демонстрации: не нужен запущенный MariaDB-сервер |
-| **Формат решения `.slnx`** | XML-описание решения | Новый формат .NET (вместо legacy `.sln`): читаемый XML, нативная поддержка в .NET SDK 9+/10 и Visual Studio 2022 17.13+ |
-
-### Почему API не привязано к конкретной БД
-
-Слой веб-API **не знает, какая СУБД под ним работает**. Это обеспечивается архитектурой:
-
-1. **`Common` объявляет контракты, но не реализацию**: интерфейс `IDatabase` (фабрика репозиториев) и набор репозиториев `IDBUnits<T>` (`IClient`, `ITrainer`, `ISсhedule` и т.д.) описывают *что* можно делать с данными, но не *как*.
-2. **`Drivers/*` реализуют контракты под конкретную СУБД**: проект `Drivers/MariaDB` — реализация `IDatabase` на MariaDB SQL, проект `Drivers/SQLite` — та же функциональность на SQLite. Оба драйвера взаимозаменяемы.
-3. **Подключение через DI**: в `Program.cs` регистрируется одна реализация `IDatabase` (MariaDB или SQLite), и API работает только с интерфейсом. Смена СУБД = смена одной строки регистрации + строки подключения в `appsettings.json`, без изменений в коде эндпоинтов.
-
-Такой подход позволяет разрабатывать и демонстрировать систему на SQLite без сервера, а в эксплуатации переключиться на MariaDB — API-слой при этом не меняется вообще.
+| **C# / .NET 10** | Язык и платформа выполнения | Единый язык на всех слоях — от моделей сущностей до веб-API. Валидация данных в моделях (регулярные выражения в сеттерах свойств) отсекает некорректные данные до попадания в БД |
+| **ASP.NET Core Web API** | Веб-фреймворк | Встроенный DI-контейнер, `IConfiguration` (`appsettings.json`), OpenAPI для документации и проверки HTTP-эндпоинтов |
+| **ADO.NET (без ORM)** | Доступ к данным через `MySqlConnector` / `Microsoft.Data.Sqlite` | Прямой контроль над SQL-запросами и схемой БД через классы `DAO` в `Drivers/SQLite` и `Drivers/MariaDB` |
+| **MariaDB + MySqlConnector** | Серверная СУБД | Полноценный сервер БД для эксплуатации: транзакции (InnoDB), внешние ключи, индексы, пул соединений и клонирование подключения |
+| **SQLite + Microsoft.Data.Sqlite** | Встраиваемая СУБД | Локальная файловая БД (`fitness.db`) без установки сервера; потокобезопасный доступ синхронизируется через общий `Mutex` и `BEGIN EXCLUSIVE` |
+| **Формат решения `.slnx`** | XML-описание решения | Нативный формат .NET SDK 9+/10 для связывания проектов `Common`, `SQLite`, `MariaDB` и `API` |
 
 ---
 
-## 2. Структура проекта: что в какой папке лежит
+## 2. Архитектура ссылок и взаимодействие проектов
 
-```text
-C#kurs/
-├── API.slnx                 # Решение: связывает все четыре проекта
-├── README.md                # Этот файл — описание проекта
-├── PROJECT_MAP.md           # Детальная карта компонентов и ER-диаграмма
-│
-├── Common/                  # [Библиотека] Абстракции и модели данных
-│   ├── Common.csproj        #   Без зависимостей от СУБД — только чистый C#
-│   ├── IDatabase.cs         #   Интерфейс-фабрика всех репозиториев системы
-│   ├── MyDataBase.db        #   Файл базы SQLite (для резервного драйвера)
-│   └── DB/
-│       ├── IDBUnits.cs      #   Обобщённый интерфейс репозитория (CRUD-контракт)
-│       ├── Entity/          #   Модели-сущности с валидацией в сеттерах
-│       │   ├── Client.cs                     # Клиент (ФИО, телефон, адрес)
-│       │   ├── StudyGroup.cs                 # Учебная группа
-│       │   ├── GroupMembers.cs               # Состав групп (M:N клиент↔группа)
-│       │   ├── Trainer.cs                    # Тренер (ФИО, телефон, паспорт, дата рождения)
-│       │   ├── TrainerSpeciality.cs          # Квалификации тренера (M:N)
-│       │   ├── ClassType.cs                  # Тип занятия (йога, кроссфит…)
-│       │   ├── Room.cs                       # Зал / помещение
-│       │   ├── RoomClassCompatibility.cs     # Совместимость зала и занятия (M:N)
-│       │   └── Sсhedule.cs                   # Расписание (дата, время, зал, группа, тренер, занятие)
-│       └── IDBUnits/        #   Контракты доступа к данным (по одному на сущность)
-│           ├── IClient.cs, IStudyGroup.cs, IGroupMembers.cs,
-│           ├── ITrainer.cs, ITrainerSpeciality.cs, IClassType.cs,
-│           └── IRoom.cs, IRoomClassCompatibility.cs, ISсhedule.cs
-│
-├── Drivers/                 # [Слой данных] Реализация контрактов под конкретные СУБД
-│   ├── MariaDB/             #   Драйвер основной СУБД
-│   │   ├── MariaDB.csproj   #     Зависимость: MySqlConnector
-│   │   ├── Database.cs      #     Реализация IDatabase (в разработке)
-│   │   └── scripts/         #     C#-скрипты инициализации схемы БД
-│   │       ├── ITableInitializer.cs          # Интерфейс: инициализация одной таблицы
-│   │       ├── DatabaseInitializer.cs        # Координатор (отключение FK-проверок, порядок таблиц)
-│   │       ├── ClientsInitializer.cs         # Базовая таблица: клиенты
-│   │       ├── StudyGroupsInitializer.cs     # Базовая: учебные группы
-│   │       ├── TrainersInitializer.cs        # Базовая: тренеры
-│   │       ├── ClassTypesInitializer.cs      # Базовая: типы занятий
-│   │       ├── RoomsInitializer.cs           # Базовая: залы
-│   │       ├── GroupMembersInitializer.cs    # FK: состав групп (M:N)
-│   │       ├── TrainerSpecialitiesInitializer.cs  # FK: квалификации тренеров
-│   │       ├── RoomClassCompatibilityInitializer.cs # FK: совместимость залов
-│   │       └── ScheduleInitializer.cs        # FK: расписание (4 внешних ключа)
-│   └── SQLite/              #   Драйвер резервной СУБД (та же функциональность)
-│       ├── SQLite.csproj    #     Зависимость: Microsoft.Data.Sqlite
-│       ├── Database.cs      #     Реализация IDatabase на SQLite
-│       └── Initialization/  #     Аналог scripts/: инициализация таблиц SQLite
-│
-└── API/                     # [Веб-слой] ASP.NET Core Web API
-    ├── API.csproj           #   Зависимости: ASP.NET Core, OpenAPI
-    ├── Program.cs           #   Точка входа: конфигурация DI, pipeline, эндпоинты
-    ├── appsettings.json     #   Конфигурация: строки подключения к БД, логирование
-    ├── appsettings.Development.json  # Переопределения для среды разработки
-    ├── API.http             #   Готовые HTTP-запросы для ручного тестирования API
-    └── Properties/          #   Настройки запуска (launchSettings.json: порты, профиль)
-```
-
----
-
-## 3. Логика слоёв (кто на кого ссылается)
+Решение состоит из 4 проектов в [API.slnx](API.slnx):
+- `Common` — универсальные сущности (`Entity`) и контракты (`IDatabase`, `IClient`, `ISсhedule` и др.), полностью независимые от конкретной СУБД;
+- `Drivers/SQLite` — библиотека-драйвер для SQLite со своим `DAO`;
+- `Drivers/MariaDB` — библиотека-драйвер для MariaDB со своим `DAO`;
+- `API` — веб-приложение, подключающее `Common`, `SQLite` и `MariaDB` через `<ProjectReference>` и работающее с выбранным драйвером через интерфейс `IDatabase`.
 
 ```mermaid
-graph TD
-    API["API — веб-эндпоинты"] -->|"зависит только от интерфейсов"| Common["Common — модели и контракты"]
-    MariaDB["Drivers/MariaDB"] -->|"реализует"| Common
-    SQLite["Drivers/SQLite"] -->|"реализует"| Common
-    DI["Program.cs (DI)"] -->|"регистрирует одну из реализаций"| IDB["IDatabase"]
+flowchart TD
+    API["API (ASP.NET Core Web API)<br/>Program.cs (DI: IDatabase)"] -->|"ProjectReference"| Common["Common<br/>Entity + IDBUnits (IDatabase)"]
+    API -->|"ProjectReference"| SQLite["Drivers/SQLite<br/>SqliteDatabase + DAO.cs"]
+    API -->|"ProjectReference"| MariaDB["Drivers/MariaDB<br/>MariaDbDatabase + DAO.cs"]
+    SQLite -->|"ProjectReference"| Common
+    MariaDB -->|"ProjectReference"| Common
 ```
 
-Зависимость направлена **в одну сторону**: API → Common ← Drivers. Веб-слой и драйверы БД не знают друг о друге и связываются только через контракты `Common` в момент регистрации в DI-контейнере.
+### Ссылки в `.csproj`
+- [Common.csproj](Common/Common.csproj): без внешних пакетов и ссылок на другие проекты.
+- [SQLite.csproj](Drivers/SQLite/SQLite.csproj):
+  - `<ProjectReference Include="..\..\Common\Common.csproj" />`
+  - `<PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.13" />`
+- [MariaDB.csproj](Drivers/MariaDB/MariaDB.csproj):
+  - `<ProjectReference Include="..\..\Common\Common.csproj" />`
+  - `<PackageReference Include="MySqlConnector" Version="2.6.2" />`
+- [API.csproj](API/API.csproj):
+  - `<ProjectReference Include="..\Common\Common.csproj" />`
+  - `<ProjectReference Include="..\Drivers\SQLite\SQLite.csproj" />`
+  - `<ProjectReference Include="..\Drivers\MariaDB\MariaDB.csproj" />`
+  - `<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />`
 
 ---
 
-## 4. Схема базы данных
+## 3. Работа `DAO` в драйверах (`Drivers/SQLite/DAO.cs` и `Drivers/MariaDB/DAO.cs`)
 
-9 таблиц, 4 из них — связки M:N. Полная ER-диаграмма и сводная таблица операций — в [PROJECT_MAP.md](PROJECT_MAP.md).
+В каждом драйвере реализован собственный потокобезопасный синглтон `DAO` (интегрированный из `DriverAPI-main` без собственного конфига — инициализируется строкой подключения из [appsettings.json](API/appsettings.json)):
 
-- **Базовые (без FK):** `Clients`, `StudyGroups`, `Trainers`, `ClassTypes`, `Rooms`
-- **Связки M:N (FK):** `GroupMembers` (группы↔клиенты), `TrainerSpecialities` (тренеры↔занятия), `RoomClassCompatibility` (залы↔занятия)
-- **Агрегат (4 FK):** `Schedule` — расписание: дата, время, зал, группа, тренер, тип занятия; составные индексы `[Day, TimeSlot, TrainerID/GroupID/RoomID]` для проверок занятости
+- **В `Drivers/SQLite`**: [DAO.cs](Drivers/SQLite/DAO.cs) (`MyAPP.Drivers.SQLite.DAO`)
+  - Инициализируется в конструкторе `SqliteDatabase(connectionString)` через `DAO.Initialize(connectionString)`.
+  - Проверяет и создаёт директорию для файла БД (`EnsureDirectoryExists`).
+  - Синхронизирует **все** операции с БД через общий `Mutex` (`WaitOne()` / `ReleaseMutex()`), открывает `SqliteConnection`, включает `PRAGMA foreign_keys = ON;` и `PRAGMA busy_timeout = 5000;`, а операции изменения данных (`ExecuteNonQuery`, `ExecuteWithTableLock`, `Initialize`) оборачивает в `BEGIN EXCLUSIVE; ... COMMIT;`.
+  - Отслеживает активные операции (`_activeOperations`) и безопасно освобождает `Mutex` в `Release()`.
+  - Все 9 классов в `Drivers/SQLite/Tables/` вызывают `DAO.Instance` напрямую.
+- **В `Drivers/MariaDB`**: [DAO.cs](Drivers/MariaDB/DAO.cs) (`MyAPP.Drivers.MariaDB.DAO`)
+  - Инициализируется в конструкторе `MariaDbDatabase(connectionString)` через `DAO.Initialize(...)` (хранит эталонное подключение `_prototypeConnection`).
+  - Метод `EnsureDatabaseExists()` при вызове `Initialize()` создаёт целевую базу данных (`CREATE DATABASE IF NOT EXISTS ...`), если она ещё не существует.
+  - Каждый запрос клонирует эталонное соединение (`_prototypeConnection.Clone()`), открывает клон (используется пул соединений `MySqlConnector`), выполняет операцию и закрывает клон (без `Mutex`).
+  - Все 9 классов в `Drivers/MariaDB/Tables/` вызывают `DAO.Instance` напрямую.
 
 ---
 
-## 5. Сборка и запуск
+## 4. Куда и как идут соединения с БД
 
-```bash
-dotnet build API.slnx        # собрать всё решение
-dotnet run --project API     # запустить веб-API
+```mermaid
+flowchart LR
+    Config["API/appsettings.json<br/>Database:Provider + ConnectionString"] --> Prog["API/Program.cs<br/>выбор SqliteDatabase / MariaDbDatabase"]
+    Prog -->|"Singleton IDatabase"| DI["DI-контейнер ASP.NET Core"]
+
+    Prog -->|"SQLite"| SqliteDB["SqliteDatabase(connectionString)<br/>DAO.Initialize(connectionString)"]
+    SqliteDB --> SqliteDAO["Drivers/SQLite/DAO.cs<br/>WaitOne() -> OpenConnection() -> PRAGMA -> ReleaseMutex()"]
+    SqliteDAO -->|"файл БД на диске"| SqliteFile[("fitness.db<br/>(рабочий каталог API)")]
+
+    Prog -->|"MariaDB"| MariaDB["MariaDbDatabase(connectionString)<br/>DAO.Initialize(prototypeConnection)"]
+    MariaDB -->|"Initialize(): DAO.EnsureDatabaseExists()"| MariaServer[("Сервер MariaDB / MySQL<br/>Server=localhost; Database=fitness")]
+    MariaDB --> MariaDAO["Drivers/MariaDB/DAO.cs<br/>_prototypeConnection.Clone() -> Open()"]
+    MariaDAO -->|"пул соединений MySqlConnector"| MariaServer
 ```
 
-Swagger/OpenAPI: `https://localhost:<port>/openapi/v1.json` (в среде Development).
+### Поток инициализации и завершения в `API/Program.cs`
+1. [Program.cs](API/Program.cs) читает `Database:Provider` и `Database:Drivers:{Provider}:ConnectionString` из [appsettings.json](API/appsettings.json) (можно переопределить через переменные окружения, например `Database__Provider=MariaDB`).
+2. Создаёт `SqliteDatabase` или `MariaDbDatabase` как `IDatabase` (внутри конструктора драйвер вызывает `DAO.Initialize(...)`).
+3. Регистрирует экземпляр в DI: `builder.Services.AddSingleton<IDatabase>(database);`.
+4. Вызывает `database.Initialize()` до приёма HTTP-запросов (создаёт БД при необходимости и все 9 таблиц).
+5. На `app.Lifetime.ApplicationStopping` вызывает `database.Release()`, что освобождает ресурсы `DAO` (`Mutex` у SQLite / `_prototypeConnection` у MariaDB).
+
+---
+
+## 5. Структура проекта
+
+```text
+C-KURS-main/
+├── API.slnx                               # Решение: связывает все 4 проекта
+├── README.md                              # Документация проекта, DAO и соединений
+├── PROJECT_MAP.md                         # Карта компонентов, ER-схема БД и статус по ТЗ
+│
+├── Common/                                # [Слой абстракций и моделей] (без зависимостей от СУБД)
+│   ├── Common.csproj
+│   ├── MyDataBase.db
+│   └── DB/
+│       ├── Entity/                        # 9 моделей-сущностей с Regex-валидацией
+│       └── IDBUnits/                      # IDatabase + 9 интерфейсов таблиц
+│
+├── Drivers/                               # [Слой драйверов СУБД]
+│   ├── MariaDB/
+│   │   ├── MariaDB.csproj                 # Ссылка на Common + MySqlConnector
+│   │   ├── DAO.cs                         # Синглтон доступа к данным (Clone, EnsureDatabaseExists)
+│   │   ├── MariaDbDatabase.cs             # Реализация IDatabase на MariaDB
+│   │   └── Tables/                        # 9 реализаций интерфейсов IDBUnits (через DAO.Instance)
+│   └── SQLite/
+│       ├── SQLite.csproj                  # Ссылка на Common + Microsoft.Data.Sqlite
+│       ├── DAO.cs                         # Синглтон доступа к данным (Mutex + BEGIN EXCLUSIVE)
+│       ├── SqliteDatabase.cs              # Реализация IDatabase на SQLite
+│       └── Tables/                        # 9 реализаций интерфейсов IDBUnits (через DAO.Instance)
+│
+└── API/                                   # [Веб-слой]
+    ├── API.csproj                         # Ссылки на Common, SQLite и MariaDB
+    ├── Program.cs                         # Выбор драйвера из appsettings.json, DI (IDatabase), Initialize/Release
+    ├── appsettings.json                   # Database:Provider и ConnectionString драйверов
+    ├── appsettings.Development.json
+    ├── API.http
+    └── Properties/launchSettings.json
+```
+
+Подробнее о таблицах, ER-диаграмме и статусе по ТЗ — в [PROJECT_MAP.md](PROJECT_MAP.md).
+
+---
+
+## 6. Сборка и запуск
+
+```powershell
+dotnet build API.slnx        # собирает Common, SQLite, MariaDB и API
+dotnet run --project API     # запускает веб-API с драйвером из API/appsettings.json
+```
+
+Для переключения на MariaDB измените `"Provider": "MariaDB"` и строку подключения в `API/appsettings.json` (или передайте переменную окружения `Database__Provider=MariaDB`).
+
+OpenAPI (в среде Development): `https://localhost:7043/openapi/v1.json` / `http://localhost:5205/openapi/v1.json`.

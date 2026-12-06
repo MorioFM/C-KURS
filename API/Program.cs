@@ -1,4 +1,5 @@
 using MyAPP.Common.DB.IDBUnits;
+using MyAPP.Drivers.MariaDB;
 using MyAPP.Drivers.SQLite;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,8 +8,18 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-// Регистрация SqliteDatabase как Singleton (единый Mutex для всех операций SQLite)
-var database = new SqliteDatabase();
+// Читаем выбранный драйвер БД из appsettings.json (секция Database:Provider: SQLite или MariaDB)
+var provider = builder.Configuration["Database:Provider"] ?? "SQLite";
+IDatabase database = provider.ToUpperInvariant() switch
+{
+    "SQLITE" => new SqliteDatabase(
+        builder.Configuration["Database:Drivers:SQLite:ConnectionString"] ?? "Data Source=fitness.db"),
+    "MARIADB" => new MariaDbDatabase(
+        builder.Configuration["Database:Drivers:MariaDB:ConnectionString"] ?? "Server=localhost;Database=fitness;User ID=root;Password=;"),
+    _ => throw new InvalidOperationException($"Неподдерживаемый драйвер БД '{provider}' в Database:Provider.")
+};
+
+// Регистрируем драйвер в DI как Singleton строго под интерфейсом IDatabase из Common
 builder.Services.AddSingleton<IDatabase>(database);
 
 var app = builder.Build();

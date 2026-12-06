@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 3,
   "targets": {
     "net10.0": {
       "Microsoft.AspNetCore.OpenApi/10.0.12": {
@@ -64,6 +64,19 @@
         "runtime": {
           "lib/net8.0/Microsoft.OpenApi.dll": {
             "related": ".pdb;.xml"
+          }
+        }
+      },
+      "MySqlConnector/2.6.2": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0/MySqlConnector.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/MySqlConnector.dll": {
+            "related": ".xml"
           }
         }
       },
@@ -213,6 +226,20 @@
           "bin/placeholder/Common.dll": {}
         }
       },
+      "MariaDB/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v10.0",
+        "dependencies": {
+          "Common": "1.0.0",
+          "MySqlConnector": "2.6.2"
+        },
+        "compile": {
+          "bin/placeholder/MariaDB.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/MariaDB.dll": {}
+        }
+      },
       "SQLite/1.0.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
@@ -295,6 +322,37 @@
         "lib/netstandard2.0/Microsoft.OpenApi.xml",
         "microsoft.openapi.2.12.0.nupkg.sha512",
         "microsoft.openapi.nuspec"
+      ]
+    },
+    "MySqlConnector/2.6.2": {
+      "sha512": "dlTc/tsBa42szdvpj4nrHvQVUb0gsMwR9HT6J0Zz2OSqfP0CdYlGw+qQPqCpbnO97idfvclSjKYtM6y5QaBQaQ==",
+      "type": "package",
+      "path": "mysqlconnector/2.6.2",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "lib/net10.0/MySqlConnector.dll",
+        "lib/net10.0/MySqlConnector.xml",
+        "lib/net462/MySqlConnector.dll",
+        "lib/net462/MySqlConnector.xml",
+        "lib/net471/MySqlConnector.dll",
+        "lib/net471/MySqlConnector.xml",
+        "lib/net48/MySqlConnector.dll",
+        "lib/net48/MySqlConnector.xml",
+        "lib/net6.0/MySqlConnector.dll",
+        "lib/net6.0/MySqlConnector.xml",
+        "lib/net8.0/MySqlConnector.dll",
+        "lib/net8.0/MySqlConnector.xml",
+        "lib/net9.0/MySqlConnector.dll",
+        "lib/net9.0/MySqlConnector.xml",
+        "lib/netstandard2.0/MySqlConnector.dll",
+        "lib/netstandard2.0/MySqlConnector.xml",
+        "lib/netstandard2.1/MySqlConnector.dll",
+        "lib/netstandard2.1/MySqlConnector.xml",
+        "logo.png",
+        "mysqlconnector.2.6.2.nupkg.sha512",
+        "mysqlconnector.nuspec"
       ]
     },
     "SQLitePCLRaw.bundle_e_sqlite3/2.1.13": {
@@ -389,6 +447,11 @@
       "path": "../Common/Common.csproj",
       "msbuildProject": "../Common/Common.csproj"
     },
+    "MariaDB/1.0.0": {
+      "type": "project",
+      "path": "../Drivers/MariaDB/MariaDB.csproj",
+      "msbuildProject": "../Drivers/MariaDB/MariaDB.csproj"
+    },
     "SQLite/1.0.0": {
       "type": "project",
       "path": "../Drivers/SQLite/SQLite.csproj",
@@ -398,29 +461,29 @@
   "projectFileDependencyGroups": {
     "net10.0": [
       "Common >= 1.0.0",
+      "MariaDB >= 1.0.0",
       "Microsoft.AspNetCore.OpenApi >= 10.0.12",
-      "Microsoft.Data.Sqlite >= 10.0.13",
       "SQLite >= 1.0.0"
     ]
   },
   "packageFolders": {
-    "C:\\Users\\Пользователь\\.nuget\\packages\\": {},
+    "C:\\Users\\zsa-6\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\API\\API.csproj",
+      "projectUniqueName": "c:\\Users\\zsa-6\\Desktop\\C-KURS-main\\API\\API.csproj",
       "projectName": "API",
-      "projectPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\API\\API.csproj",
-      "packagesPath": "C:\\Users\\Пользователь\\.nuget\\packages\\",
-      "outputPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\API\\obj\\",
+      "projectPath": "c:\\Users\\zsa-6\\Desktop\\C-KURS-main\\API\\API.csproj",
+      "packagesPath": "C:\\Users\\zsa-6\\.nuget\\packages\\",
+      "outputPath": "c:\\Users\\zsa-6\\Desktop\\C-KURS-main\\API\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "C:\\Users\\Пользователь\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\zsa-6\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
@@ -429,19 +492,20 @@
       ],
       "sources": {
         "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
-        "C:\\Program Files\\dotnet\\library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
         "net10.0": {
-          "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\Common\\Common.csproj": {
-              "projectPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\Common\\Common.csproj"
+            "c:\\Users\\zsa-6\\Desktop\\C-KURS-main\\Common\\Common.csproj": {
+              "projectPath": "c:\\Users\\zsa-6\\Desktop\\C-KURS-main\\Common\\Common.csproj"
             },
-            "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\Drivers\\SQLite\\SQLite.csproj": {
-              "projectPath": "c:\\Users\\Пользователь\\Desktop\\C-KURS-main — пробую Mutex\\Drivers\\SQLite\\SQLite.csproj"
+            "c:\\Users\\zsa-6\\Desktop\\C-KURS-main\\Drivers\\MariaDB\\MariaDB.csproj": {
+              "projectPath": "c:\\Users\\zsa-6\\Desktop\\C-KURS-main\\Drivers\\MariaDB\\MariaDB.csproj"
+            },
+            "c:\\Users\\zsa-6\\Desktop\\C-KURS-main\\Drivers\\SQLite\\SQLite.csproj": {
+              "projectPath": "c:\\Users\\zsa-6\\Desktop\\C-KURS-main\\Drivers\\SQLite\\SQLite.csproj"
             }
           }
         }
@@ -456,20 +520,15 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.400"
+      "SdkAnalysisLevel": "10.0.100"
     },
     "frameworks": {
       "net10.0": {
-        "framework": "net10.0",
         "targetAlias": "net10.0",
         "dependencies": {
           "Microsoft.AspNetCore.OpenApi": {
             "target": "Package",
             "version": "[10.0.12, )"
-          },
-          "Microsoft.Data.Sqlite": {
-            "target": "Package",
-            "version": "[10.0.13, )"
           }
         },
         "imports": [
@@ -491,7 +550,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.102/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.AspNetCore": "(,10.0.32767]",
           "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",

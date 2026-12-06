@@ -8,7 +8,7 @@ using MyAPP.Drivers.SQLite;
 
 namespace MyAPP.Drivers.SQLite.Tables;
 
-// Таблица Rooms в SQLite: описывает SQL-операции и передаёт их в SqliteExecutor
+// Таблица Rooms в SQLite: описывает SQL-операции и передаёт их в DAO
 public class SqliteRooms : IRoom
 {
     internal const string CreateSql = """
@@ -21,17 +21,9 @@ public class SqliteRooms : IRoom
         CREATE INDEX IF NOT EXISTS idx_rooms_type ON Rooms (RoomType);
         """;
 
-    private readonly SqliteExecutor<Room> _executor;
-
     public int RoomID { get; set; }
     public string RoomName { get; set; } = string.Empty;
     public string RoomType { get; set; } = string.Empty;
-
-    // Создаёт обработчик таблицы Rooms с исполнителем SqliteExecutor<Room>
-    public SqliteRooms(SqliteExecutor<Room> executor)
-    {
-        _executor = executor ?? throw new ArgumentNullException(nameof(executor));
-    }
 
     // Преобразует текущую строку SqliteDataReader в объект Room
     private static Room Map(SqliteDataReader reader)
@@ -48,14 +40,14 @@ public class SqliteRooms : IRoom
     public List<Room> Get()
     {
         const string sql = "SELECT RoomID, RoomName, RoomType FROM Rooms;";
-        return _executor.ExecuteReader(sql, Map);
+        return DAO.Instance.ExecuteReader(sql, Map);
     }
 
     // Возвращает зал по идентификатору или null
     public Room? Get(int id)
     {
         const string sql = "SELECT RoomID, RoomName, RoomType FROM Rooms WHERE RoomID = @Id;";
-        return _executor.ReadSingle(sql, Map, ("@Id", id));
+        return DAO.Instance.ReadSingle(sql, Map, ("@Id", id));
     }
 
     // Добавляет новый зал
@@ -63,7 +55,7 @@ public class SqliteRooms : IRoom
     {
         ArgumentNullException.ThrowIfNull(item);
         const string sql = "INSERT INTO Rooms (RoomName, RoomType) VALUES (@RoomName, @RoomType);";
-        _executor.ExecuteNonQuery(sql, ("@RoomName", item.RoomName), ("@RoomType", item.RoomType));
+        DAO.Instance.ExecuteNonQuery(sql, ("@RoomName", item.RoomName), ("@RoomType", item.RoomType));
     }
 
     // Обновляет данные зала по идентификатору
@@ -71,28 +63,28 @@ public class SqliteRooms : IRoom
     {
         ArgumentNullException.ThrowIfNull(item);
         const string sql = "UPDATE Rooms SET RoomName = @RoomName, RoomType = @RoomType WHERE RoomID = @Id;";
-        _executor.ExecuteNonQuery(sql, ("@Id", id), ("@RoomName", item.RoomName), ("@RoomType", item.RoomType));
+        DAO.Instance.ExecuteNonQuery(sql, ("@Id", id), ("@RoomName", item.RoomName), ("@RoomType", item.RoomType));
     }
 
     // Удаляет зал по идентификатору
     public void Delete(int id)
     {
         const string sql = "DELETE FROM Rooms WHERE RoomID = @Id;";
-        _executor.ExecuteNonQuery(sql, ("@Id", id));
+        DAO.Instance.ExecuteNonQuery(sql, ("@Id", id));
     }
 
     // Ищет зал по точному названию
     public Room? GetByName(string roomName)
     {
         const string sql = "SELECT RoomID, RoomName, RoomType FROM Rooms WHERE RoomName = @RoomName;";
-        return _executor.ReadSingle(sql, Map, ("@RoomName", roomName));
+        return DAO.Instance.ReadSingle(sql, Map, ("@RoomName", roomName));
     }
 
     // Возвращает все залы указанного типа
     public List<Room> GetByType(string roomType)
     {
         const string sql = "SELECT RoomID, RoomName, RoomType FROM Rooms WHERE RoomType = @RoomType;";
-        return _executor.ExecuteReader(sql, Map, ("@RoomType", roomType));
+        return DAO.Instance.ExecuteReader(sql, Map, ("@RoomType", roomType));
     }
 
     // Возвращает залы, совместимые с указанным типом занятия
@@ -104,7 +96,7 @@ public class SqliteRooms : IRoom
             INNER JOIN RoomClassCompatibility rcc ON r.RoomID = rcc.RoomID
             WHERE rcc.ClassTypesID = @ClassTypesID;
             """;
-        return _executor.ExecuteReader(sql, Map, ("@ClassTypesID", classTypesId));
+        return DAO.Instance.ExecuteReader(sql, Map, ("@ClassTypesID", classTypesId));
     }
 
     // Проверяет, свободен ли зал в заданную дату и временной слот
@@ -115,7 +107,7 @@ public class SqliteRooms : IRoom
             FROM Schedule
             WHERE RoomID = @RoomID AND Day = @Day AND TimeSlot = @TimeSlot;
             """;
-        return !_executor.Exists(
+        return !DAO.Instance.Exists(
             sql,
             ("@RoomID", roomId),
             ("@Day", day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
@@ -134,7 +126,7 @@ public class SqliteRooms : IRoom
                 WHERE s.RoomID = r.RoomID AND s.Day = @Day AND s.TimeSlot = @TimeSlot
             );
             """;
-        return _executor.ExecuteReader(
+        return DAO.Instance.ExecuteReader(
             sql,
             Map,
             ("@Day", day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
@@ -155,7 +147,7 @@ public class SqliteRooms : IRoom
                   WHERE s.RoomID = r.RoomID AND s.Day = @Day AND s.TimeSlot = @TimeSlot
               );
             """;
-        return _executor.ExecuteReader(
+        return DAO.Instance.ExecuteReader(
             sql,
             Map,
             ("@ClassTypesID", classTypesId),

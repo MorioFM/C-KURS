@@ -7,7 +7,7 @@ using MyAPP.Drivers.MariaDB;
 
 namespace MyAPP.Drivers.MariaDB.Tables;
 
-// Таблица RoomClassCompatibility в MariaDB: описывает SQL-операции и передаёт их в MariaDbExecutor
+// Таблица RoomClassCompatibility в MariaDB: описывает SQL-операции и передаёт их в DAO
 public class MariaDbRoomClassCompatibility : IRoomClassCompatibility
 {
     internal const string CreateSql = """
@@ -24,17 +24,9 @@ public class MariaDbRoomClassCompatibility : IRoomClassCompatibility
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Совместимость залов и занятий (M:N)';
         """;
 
-    private readonly MariaDbExecutor<RoomClassCompatibility> _executor;
-
     public int RoomClassCompatibilityID { get; set; }
     public int RoomID { get; set; }
     public int ClassTypesID { get; set; }
-
-    // Создаёт обработчик таблицы RoomClassCompatibility с исполнителем MariaDbExecutor<RoomClassCompatibility>
-    public MariaDbRoomClassCompatibility(MariaDbExecutor<RoomClassCompatibility> executor)
-    {
-        _executor = executor ?? throw new ArgumentNullException(nameof(executor));
-    }
 
     // Преобразует текущую строку MySqlDataReader в объект RoomClassCompatibility
     private static RoomClassCompatibility Map(MySqlDataReader reader)
@@ -51,7 +43,7 @@ public class MariaDbRoomClassCompatibility : IRoomClassCompatibility
     public List<RoomClassCompatibility> Get()
     {
         const string sql = "SELECT RoomClassCompatibilityID, RoomID, ClassTypesID FROM RoomClassCompatibility;";
-        return _executor.ExecuteReader(sql, Map);
+        return DAO.Instance.ExecuteReader(sql, Map);
     }
 
     // Возвращает запись о совместимости по идентификатору или null
@@ -62,7 +54,7 @@ public class MariaDbRoomClassCompatibility : IRoomClassCompatibility
             FROM RoomClassCompatibility
             WHERE RoomClassCompatibilityID = @Id;
             """;
-        return _executor.ReadSingle(sql, Map, ("@Id", id));
+        return DAO.Instance.ReadSingle(sql, Map, ("@Id", id));
     }
 
     // Добавляет запись о совместимости зала и типа занятия
@@ -73,7 +65,7 @@ public class MariaDbRoomClassCompatibility : IRoomClassCompatibility
             INSERT INTO RoomClassCompatibility (RoomID, ClassTypesID)
             VALUES (@RoomID, @ClassTypesID);
             """;
-        _executor.ExecuteNonQuery(sql, ("@RoomID", item.RoomID), ("@ClassTypesID", item.ClassTypesID));
+        DAO.Instance.ExecuteNonQuery(sql, ("@RoomID", item.RoomID), ("@ClassTypesID", item.ClassTypesID));
     }
 
     // Обновляет запись о совместимости по идентификатору
@@ -86,7 +78,7 @@ public class MariaDbRoomClassCompatibility : IRoomClassCompatibility
                 ClassTypesID = @ClassTypesID
             WHERE RoomClassCompatibilityID = @Id;
             """;
-        _executor.ExecuteNonQuery(
+        DAO.Instance.ExecuteNonQuery(
             sql,
             ("@Id", id),
             ("@RoomID", item.RoomID),
@@ -97,7 +89,7 @@ public class MariaDbRoomClassCompatibility : IRoomClassCompatibility
     public void Delete(int id)
     {
         const string sql = "DELETE FROM RoomClassCompatibility WHERE RoomClassCompatibilityID = @Id;";
-        _executor.ExecuteNonQuery(sql, ("@Id", id));
+        DAO.Instance.ExecuteNonQuery(sql, ("@Id", id));
     }
 
     // Возвращает все совместимости для указанного зала
@@ -108,7 +100,7 @@ public class MariaDbRoomClassCompatibility : IRoomClassCompatibility
             FROM RoomClassCompatibility
             WHERE RoomID = @RoomID;
             """;
-        return _executor.ExecuteReader(sql, Map, ("@RoomID", roomId));
+        return DAO.Instance.ExecuteReader(sql, Map, ("@RoomID", roomId));
     }
 
     // Возвращает все совместимости для указанного типа занятия
@@ -119,7 +111,7 @@ public class MariaDbRoomClassCompatibility : IRoomClassCompatibility
             FROM RoomClassCompatibility
             WHERE ClassTypesID = @ClassTypesID;
             """;
-        return _executor.ExecuteReader(sql, Map, ("@ClassTypesID", classTypesId));
+        return DAO.Instance.ExecuteReader(sql, Map, ("@ClassTypesID", classTypesId));
     }
 
     // Ищет конкретную связку зал и тип занятия
@@ -130,7 +122,7 @@ public class MariaDbRoomClassCompatibility : IRoomClassCompatibility
             FROM RoomClassCompatibility
             WHERE RoomID = @RoomID AND ClassTypesID = @ClassTypesID;
             """;
-        return _executor.ReadSingle(sql, Map, ("@RoomID", roomId), ("@ClassTypesID", classTypesId));
+        return DAO.Instance.ReadSingle(sql, Map, ("@RoomID", roomId), ("@ClassTypesID", classTypesId));
     }
 
     // Проверяет совместимость указанного зала с типом занятия
@@ -141,7 +133,7 @@ public class MariaDbRoomClassCompatibility : IRoomClassCompatibility
             FROM RoomClassCompatibility
             WHERE RoomID = @RoomID AND ClassTypesID = @ClassTypesID;
             """;
-        return _executor.Exists(sql, ("@RoomID", roomId), ("@ClassTypesID", classTypesId));
+        return DAO.Instance.Exists(sql, ("@RoomID", roomId), ("@ClassTypesID", classTypesId));
     }
 
     // Добавляет совместимость зала и типа занятия, если связка ещё не создана
@@ -160,7 +152,7 @@ public class MariaDbRoomClassCompatibility : IRoomClassCompatibility
             DELETE FROM RoomClassCompatibility
             WHERE RoomID = @RoomID AND ClassTypesID = @ClassTypesID;
             """;
-        _executor.ExecuteNonQuery(sql, ("@RoomID", roomId), ("@ClassTypesID", classTypesId));
+        DAO.Instance.ExecuteNonQuery(sql, ("@RoomID", roomId), ("@ClassTypesID", classTypesId));
     }
 }
 

@@ -8,12 +8,12 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.13" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Common\Common.csproj" />
     <ProjectReference Include="..\Drivers\SQLite\SQLite.csproj" />
+    <ProjectReference Include="..\Drivers\MariaDB\MariaDB.csproj" />
   </ItemGroup>
 
 </Project>
