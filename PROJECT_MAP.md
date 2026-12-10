@@ -69,8 +69,8 @@ C-KURS-main/
 │
 ├── Drivers/                                            # [Слой драйверов СУБД]
 │   ├── MariaDB/
-│   │   ├── MariaDB.csproj                              # Ссылка на Common, MySqlConnector, EnableDynamicLoading=true
-│   │   ├── DAO.cs                                      # Синглтон DAO для MariaDB (клонирование MySqlConnection)
+│   │   ├── MariaDB.csproj                              # Ссылка на Common, MySqlConnector
+│   │   ├── DAO.cs                                      # Синглтон DAO для MariaDB (Clone, EnsureDatabaseAndTables)
 │   │   ├── MariaDbDatabase.cs                          # Реализация IDatabase, Initialize, Release
 │   │   └── Tables/
 │   │       ├── MariaDbClassTypes.cs
@@ -83,8 +83,8 @@ C-KURS-main/
 │   │       ├── MariaDbTrainers.cs
 │   │       └── MariaDbTrainerSpecialities.cs
 │   └── SQLite/
-│       ├── SQLite.csproj                               # Ссылка на Common, Microsoft.Data.Sqlite, EnableDynamicLoading=true
-│       ├── DAO.cs                                      # Синглтон DAO для SQLite под защитой Mutex и BEGIN EXCLUSIVE
+│       ├── SQLite.csproj                               # Ссылка на Common, Microsoft.Data.Sqlite
+│       ├── DAO.cs                                      # Синглтон DAO для SQLite (Mutex, PRAGMA, BEGIN EXCLUSIVE, ExecuteBatch)
 │       ├── SqliteDatabase.cs                           # Реализация IDatabase, Initialize, Release
 │       └── Tables/
 │           ├── SqliteClassTypes.cs

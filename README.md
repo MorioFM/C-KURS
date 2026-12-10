@@ -57,12 +57,12 @@ flowchart TD
 - **В `Drivers/SQLite`**: [DAO.cs](Drivers/SQLite/DAO.cs) (`MyAPP.Drivers.SQLite.DAO`)
   - Инициализируется в конструкторе `SqliteDatabase(connectionString)` через `DAO.Initialize(connectionString)`.
   - Проверяет и создаёт директорию для файла БД (`EnsureDirectoryExists`).
-  - Синхронизирует **все** операции с БД через общий `Mutex` (`WaitOne()` / `ReleaseMutex()`), открывает `SqliteConnection`, включает `PRAGMA foreign_keys = ON;` и `PRAGMA busy_timeout = 5000;`, а операции изменения данных (`ExecuteNonQuery`, `ExecuteWithTableLock`, `Initialize`) оборачивает в `BEGIN EXCLUSIVE; ... COMMIT;`.
-  - Отслеживает активные операции (`_activeOperations`) и безопасно освобождает `Mutex` в `Release()`.
-  - Все 9 классов в `Drivers/SQLite/Tables/` вызывают `DAO.Instance` напрямую.
+  - Синхронизирует **все** операции с БД через общий `Mutex` (`WaitOne()` / `ReleaseMutex()`), открывает новое `SqliteConnection`, включает `PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;`, а операции изменения данных (`ExecuteNonQuery`) и инициализации таблиц (`ExecuteBatch`) оборачивает в `BEGIN EXCLUSIVE; ... COMMIT;`.
+  - В `Release()` дожидается завершения текущей операции под `Mutex` и освобождает его (`_mutex.Dispose()`).
+  - Все 9 классов в `Drivers/SQLite/Tables/` вызывают `DAO.Instance` напрямую (`ExecuteReader`, `ReadSingle`, `ExecuteScalar`, `Exists`, `ExecuteNonQuery`).
 - **В `Drivers/MariaDB`**: [DAO.cs](Drivers/MariaDB/DAO.cs) (`MyAPP.Drivers.MariaDB.DAO`)
-  - Инициализируется в конструкторе `MariaDbDatabase(connectionString)` через `DAO.Initialize(...)` (хранит эталонное подключение `_prototypeConnection`).
-  - Метод `EnsureDatabaseExists()` при вызове `Initialize()` создаёт целевую базу данных (`CREATE DATABASE IF NOT EXISTS ...`), если она ещё не существует.
+  - Инициализируется в конструкторе `MariaDbDatabase(...)` через `DAO.Initialize(...)` (хранит эталонное подключение `_prototypeConnection`).
+  - Метод `EnsureDatabaseAndTables(...)` при вызове `Initialize()` сначала вызывает приватный `EnsureDatabaseExists()` (`CREATE DATABASE IF NOT EXISTS ...`), затем включает `SET FOREIGN_KEY_CHECKS = 1;` и создаёт все таблицы.
   - Каждый запрос клонирует эталонное соединение (`_prototypeConnection.Clone()`), открывает клон (используется пул соединений `MySqlConnector`), выполняет операцию и закрывает клон (без `Mutex`).
   - Все 9 классов в `Drivers/MariaDB/Tables/` вызывают `DAO.Instance` напрямую.
 
@@ -76,11 +76,11 @@ flowchart LR
     Prog -->|"Singleton IDatabase"| DI["DI-контейнер ASP.NET Core"]
 
     Prog -->|"SQLite"| SqliteDB["SqliteDatabase(connectionString)<br/>DAO.Initialize(connectionString)"]
-    SqliteDB --> SqliteDAO["Drivers/SQLite/DAO.cs<br/>WaitOne() -> OpenConnection() -> PRAGMA -> ReleaseMutex()"]
+    SqliteDB --> SqliteDAO["Drivers/SQLite/DAO.cs<br/>WaitOne() -> Open() + PRAGMA -> ReleaseMutex()"]
     SqliteDAO -->|"файл БД на диске"| SqliteFile[("fitness.db<br/>(рабочий каталог API)")]
 
     Prog -->|"MariaDB"| MariaDB["MariaDbDatabase(connectionString)<br/>DAO.Initialize(prototypeConnection)"]
-    MariaDB -->|"Initialize(): DAO.EnsureDatabaseExists()"| MariaServer[("Сервер MariaDB / MySQL<br/>Server=localhost; Database=fitness")]
+    MariaDB -->|"Initialize(): DAO.EnsureDatabaseAndTables()"| MariaServer[("Сервер MariaDB / MySQL<br/>Server=localhost; Database=fitness")]
     MariaDB --> MariaDAO["Drivers/MariaDB/DAO.cs<br/>_prototypeConnection.Clone() -> Open()"]
     MariaDAO -->|"пул соединений MySqlConnector"| MariaServer
 ```
